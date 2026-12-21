@@ -115,9 +115,8 @@ jobs:
           docker pull ros:noetic-ros-base-focal
           docker image inspect ros:noetic-ros-base-focal --format '{{index .RepoDigests 0}}' > ros-image.txt
           docker run --rm -v "$PWD:/src" -w /src -e SOURCE_SHA="$GITHUB_SHA" "$(cat ros-image.txt)" bash -euc '
-              export DEBIAN_FRONTEND=noninteractive
-              apt-get update
-              apt-get install -y --no-install-recommends build-essential cmake python3 ros-noetic-nodelet ros-noetic-pluginlib ros-noetic-rostest
+              # ros-base already includes the toolchain, nodelet, pluginlib and rostest.
+              # Avoid contacting the Noetic snapshot repository during this test.
               source /opt/ros/noetic/setup.bash
               prefix=$(bash ci/unpack-sdk.sh /src/sdk-download "/tmp/SDK with spaces")
               python3 validation/package/verify-package.py "$prefix" --sha "$SOURCE_SHA" \
